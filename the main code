@@ -1,0 +1,138 @@
+import os
+
+# Define the filename where data will be stored permanently
+DATA_FILE = "records.txt"
+
+def initialize_file():
+    """Creates the data file if it does not already exist."""
+    if not os.path.exists(DATA_FILE):
+        with open(DATA_FILE, "w") as f:
+            pass  # Create an empty file
+
+def add_record():
+    """Adds a new record to the file using File Append mode ('a')."""
+    print("\n--- ADD NEW RECORD ---")
+    record_id = input("Enter Unique ID: ").strip()
+    
+    # Check if ID already exists to prevent duplicates
+    if search_record_by_id(record_id, silent=True):
+        print(" Error: A record with this ID already exists!")
+        return
+
+    name = input("Enter Name: ").strip()
+    details = input("Enter Details/Status: ").strip()
+    
+    # Write to file using a comma-separated format
+    with open(DATA_FILE, "a") as f:
+        f.write(f"{record_id},{name},{details}\n")
+    
+    print("Record added successfully!")
+
+def display_all_records():
+    """Reads and displays all records using File Read mode ('r') and Loops."""
+    print("\n--- ALL RECORDS ---")
+    try:
+        with open(DATA_FILE, "r") as f:
+            lines = f.readlines()
+            
+        if not lines:
+            print("No records found.")
+            return
+            
+        # Display Header
+        print(f"{'ID':<10} | {'Name':<20} | {'Details/Status':<20}")
+        print("-" * 55)
+        
+        # Loop through each line in the file
+        for line in lines:
+            record_id, name, details = line.strip().split(",")
+            print(f"{record_id:<10} | {name:<20} | {details:<20}")
+            
+    except FileNotFoundError:
+        print("No database file found. Add a record first.")
+
+def search_record():
+    """Searches for a specific record by its ID."""
+    print("\n--- SEARCH RECORD ---")
+    search_id = input("Enter ID to search: ").strip()
+    search_record_by_id(search_id, silent=False)
+
+def search_record_by_id(search_id, silent=False):
+    """Helper function to find a record. Returns True if found, False otherwise."""
+    try:
+        with open(DATA_FILE, "r") as f:
+            for line in f:
+                record_id, name, details = line.strip().split(",")
+                if record_id == search_id:
+                    if not silent:
+                        print("\n Record Found:")
+                        print(f"ID:      {record_id}")
+                        print(f"Name:    {name}")
+                        print(f"Details: {details}")
+                    return True
+    except FileNotFoundError:
+        return False
+    
+    if not silent:
+        print("Record not found.")
+    return False
+
+def delete_record():
+    """Deletes a record by rewriting the file without the targeted ID."""
+    print("\n--- DELETE RECORD ---")
+    delete_id = input("Enter ID to delete: ").strip()
+    
+    if not search_record_by_id(delete_id, silent=True):
+        print(" Record not found. Deletion failed.")
+        return
+
+    try:
+        with open(DATA_FILE, "r") as f:
+            lines = f.readlines()
+            
+        # Rewrite file excluding the line matching the delete_id (Conditional filtering)
+        with open(DATA_FILE, "w") as f:
+            for line in lines:
+                record_id, _, _ = line.strip().split(",")
+                if record_id != delete_id:
+                    f.write(line)
+                    
+        print("🗑️ Record deleted successfully!")
+    except FileNotFoundError:
+        print(" Error processing file.")
+
+def main_menu():
+    """The core menu-driven loop linking all functionalities."""
+    initialize_file()
+    
+    # Infinite loop to keep the program running until the user chooses to exit
+    while True:
+        print("\n==============================")
+        print("   RECORD MANAGEMENT SYSTEM   ")
+        print("==============================")
+        print("1. Add Record")
+        print("2. Display All Records")
+        print("3. Search Record")
+        print("4. Delete Record")
+        print("5. Exit")
+        print("==============================")
+        
+        choice = input("Enter your choice (1-5): ").strip()
+        
+        # Conditional statements to route user input to correct functions
+        if choice == "1":
+            add_record()
+        elif choice == "2":
+            display_all_records()
+        elif choice == "3":
+            search_record()
+        elif choice == "4":
+            delete_record()
+        elif choice == "5":
+            print("\nThank you for using the system. Goodbye!")
+            break  # Breaks the loop and exits the application
+        else:
+            print(" Invalid selection! Please enter a number between 1 and 5.")
+
+if __name__ == "__main__":
+    main_menu()
